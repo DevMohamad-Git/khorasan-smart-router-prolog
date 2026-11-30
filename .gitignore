@@ -1,0 +1,6 @@
+docs/
+report/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
