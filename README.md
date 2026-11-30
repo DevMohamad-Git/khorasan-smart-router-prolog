@@ -289,13 +289,17 @@ swipl src/main.pl
 - Accepts either internal city atoms (e.g., `torbat_heydarieh`) or display names (e.g., `Torbat-e Heydarieh`), case-insensitively.
 - Handles empty lines, invalid menu options, unknown cities, non-numeric/negative distance limits, and `end_of_file` cleanly without crashing.
 
-### 2. HTTP JSON API Server (`src/web_server.pl`)
+### 2. Interactive Web GUI & HTTP JSON API Server (`src/web_server.pl`)
 
 Start the standalone HTTP server (defaults to port `8080`):
 
 ```bash
 swipl src/web_server.pl
 ```
+
+Then open `http://localhost:8080` in your browser to use the offline interactive SVG road-network map (with route highlighting, step-by-step segment distances, and separated error states).
+
+> **Web GUI Screenshot Placeholder:** Capture a screenshot of `http://localhost:8080` showing the interactive SVG map and highlighted route (e.g., `Mashhad -> Bojnurd` via Dijkstra or detour avoiding `Quchan`) and attach it here or in `report/`.
 
 | Endpoint | Methods | Purpose |
 | :--- | :--- | :--- |
