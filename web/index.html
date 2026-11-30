@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khorasan Smart Router — SWI-Prolog Web GUI</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --razavi: #2563eb;
+      --north: #059669;
+      --route: #ea580c;
+      --route-glow: rgba(234, 88, 12, 0.22);
+      --origin: #16a34a;
+      --dest: #dc2626;
+      --blocked: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+      --info-bg: #ecfeff;
+      --info-border: #67e8f9;
+      --info-text: #155e75;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --ok-text: #166534;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e40af, #0284c7);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .city-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .swap-btn {
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .swap-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+      margin-top: 4px;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .primary-btn:active {
+      transform: translateY(1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .presets {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .presets-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .map-hint {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-top: 14px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .map-wrapper {
+      padding: 14px 16px 10px;
+      background: radial-gradient(circle at top right, #f8fafc, #f1f5f9);
+    }
+
+    svg#road-map {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 10px 20px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-line {
+      width: 22px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .results-section {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding: 18px 20px 20px;
+      background: var(--surface);
+    }
+
+    .banner {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid transparent;
+      margin-bottom: 14px;
+    }
+
+    .banner-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .banner-text {
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    .banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .banner.same-city {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .banner.no-route {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .banner.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .segment-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+
+    .seg-city {
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .seg-arrow {
+      color: var(--route);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .routes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .route-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .route-card:hover {
+      border-color: #93c5fd;
+      background: var(--primary-soft);
+    }
+
+    .route-card.active {
+      border-color: var(--route);
+      background: #fff7ed;
+      box-shadow: 0 0 0 2px var(--route-glow);
+    }
+
+    .route-rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .route-card.active .route-rank {
+      background: var(--route);
+      color: #ffffff;
+    }
+
+    .route-path-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .route-distance-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .edge-line {
+      stroke: #94a3b8;
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .edge-line.dimmed {
+      opacity: 0.35;
+    }
+
+    .edge-line.blocked-edge {
+      stroke: #ef4444;
+      stroke-dasharray: 6 6;
+      opacity: 0.28;
+    }
+
+    .edge-line.active {
+      stroke: var(--route);
+      stroke-width: 6.5;
+      opacity: 1;
+    }
+
+    .edge-label-bg {
+      fill: #ffffff;
+      stroke: #cbd5e1;
+      stroke-width: 1;
+      rx: 6;
+      ry: 6;
+    }
+
+    .edge-label-bg.active {
+      fill: #fff7ed;
+      stroke: var(--route);
+      stroke-width: 1.5;
+    }
+
+    .edge-label-text {
+      font-size: 11px;
+      font-weight: 700;
+      fill: #334155;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .edge-label-text.active {
+      fill: #c2410c;
+    }
+
+    .city-node {
+      cursor: pointer;
+    }
+
+    .city-circle {
+      fill: #ffffff;
+      stroke-width: 3.5;
+      transition: transform 0.15s ease, fill 0.15s ease, stroke 0.15s ease;
+    }
+
+    .city-node:hover .city-circle {
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.35));
+    }
+
+    .city-circle.razavi {
+      stroke: var(--razavi);
+    }
+
+    .city-circle.north {
+      stroke: var(--north);
+    }
+
+    .city-circle.on-route {
+      fill: #ffedd5;
+      stroke: var(--route);
+      stroke-width: 4.5;
+    }
+
+    .city-circle.origin {
+      fill: #dcfce7;
+      stroke: var(--origin);
+      stroke-width: 5;
+    }
+
+    .city-circle.destination {
+      fill: #fee2e2;
+      stroke: var(--dest);
+      stroke-width: 5;
+    }
+
+    .city-circle.blocked {
+      fill: #fee2e2;
+      stroke: var(--blocked);
+      stroke-dasharray: 4 3;
+      stroke-width: 4;
+    }
+
+    .city-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      fill: #0f172a;
+      text-anchor: middle;
+      paint-order: stroke;
+      stroke: #f8fafc;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .city-role-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      fill: #ffffff;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .empty-state {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">KSR</div>
+        <div>
+          <h1>Khorasan Smart Intercity Router</h1>
+          <p>Interactive SWI-Prolog Graph Search &amp; Route Optimization Web GUI</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill"><span class="pill-dot"></span> SWI-Prolog HTTP Server</span>
+        <span class="pill" id="graph-stats-pill">Loading graph...</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="card">
+        <div class="card-header">
+          <h2>Route Query Controls</h2>
+          <span class="card-subtitle">5 Prolog Engines</span>
+        </div>
+        <div class="card-body">
+          <form id="query-form">
+            <div class="form-group">
+              <label for="operation">Search Operation</label>
+              <select id="operation" name="operation">
+                <option value="shortest_dijkstra">Shortest Route (Dijkstra)</option>
+                <option value="shortest_findall">Shortest Route (findall / Backtracking)</option>
+                <option value="all_routes">All Simple Routes</option>
+                <option value="avoid_city">Avoid Blocked City</option>
+                <option value="within_limit">Within Distance Limit (Early Pruning)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="origin">Origin City</label>
+              <div class="city-row">
+                <select id="origin" name="origin"></select>
+                <button type="button" class="swap-btn" id="swap-btn" title="Swap origin and destination">Swap</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="destination">Destination City</label>
+              <select id="destination" name="destination"></select>
+            </div>
+
+            <div class="form-group hidden" id="blocked-group">
+              <label for="blocked">Blocked City to Avoid</label>
+              <select id="blocked" name="blocked"></select>
+            </div>
+
+            <div class="form-group hidden" id="limit-group">
+              <label for="limit">Maximum Distance Limit (km)</label>
+              <input type="text" id="limit" name="limit" value="300" placeholder="e.g. 300" />
+            </div>
+
+            <button type="submit" class="primary-btn" id="submit-btn">Find Route</button>
+          </form>
+
+          <div class="presets">
+            <div class="presets-title">Quick Scenarios</div>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-preset="dijkstra">Mashhad → Bojnurd (Dijkstra)</button>
+              <button type="button" class="preset-btn" data-preset="all">All Routes (14)</button>
+              <button type="button" class="preset-btn" data-preset="avoid">Avoid Quchan</button>
+              <button type="button" class="preset-btn" data-preset="limit300">Limit 300 km</button>
+              <button type="button" class="preset-btn" data-preset="same">Same City</button>
+              <button type="button" class="preset-btn" data-preset="no_route">No Route (Limit 50)</button>
+              <button type="button" class="preset-btn" data-preset="bad_limit">Invalid Limit (-10)</button>
+            </div>
+          </div>
+
+          <div class="map-hint">
+            <strong>Map tip:</strong> Click any city node on the SVG map to set <strong>Origin</strong>, <strong>Shift+Click</strong> for <strong>Destination</strong>, or <strong>Alt+Click</strong> for <strong>Blocked City</strong>.
+          </div>
+        </div>
+      </aside>
+
+      <main class="card">
+        <div class="card-header">
+          <h2>Khorasan Road Network Map (km)</h2>
+          <span class="card-subtitle" id="map-active-label">Ready</span>
+        </div>
+        <div class="map-wrapper">
+          <svg id="road-map" viewBox="0 0 860 510" role="img" aria-label="Khorasan Intercity Road Network Graph"></svg>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: #ffffff; border: 3px solid var(--razavi);"></span> Razavi Khorasan</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #ffffff; border: 3px solid var(--north);"></span> North Khorasan</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #dcfce7; border: 3px solid var(--origin);"></span> Origin</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #fee2e2; border: 3px solid var(--dest);"></span> Destination</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #fee2e2; border: 3px dashed var(--blocked);"></span> Blocked City</span>
+          <span class="legend-item"><span class="legend-line" style="background: var(--route);"></span> Selected Route</span>
+        </div>
+
+        <section class="results-section" id="results-section">
+          <div class="empty-state">Select an operation and cities, then click <strong>Find Route</strong> to inspect Prolog query results.</div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const CITY_POSITIONS = {
+      bojnurd:          { x: 145, y: 95,  labelDy: -24 },
+      shirvan:          { x: 325, y: 95,  labelDy: -24 },
+      quchan:           { x: 475, y: 112, labelDy: -24 },
+      chenaran:         { x: 650, y: 135, labelDy: -24 },
+      mashhad:          { x: 760, y: 262, labelDy: 29  },
+      esfarayen:        { x: 215, y: 235, labelDy: -24 },
+      sabzevar:         { x: 170, y: 398, labelDy: 29  },
+      neyshabur:        { x: 465, y: 378, labelDy: 29  },
+      torbat_heydarieh: { x: 710, y: 440, labelDy: 29  }
+    };
+
+    const state = {
+      cities: [],
+      cityMap: {},
+      roads: [],
+      lastResponse: null,
+      selectedRouteIndex: 0
+    };
+
+    const el = {
+      form: document.getElementById("query-form"),
+      operation: document.getElementById("operation"),
+      origin: document.getElementById("origin"),
+      destination: document.getElementById("destination"),
+      blocked: document.getElementById("blocked"),
+      limit: document.getElementById("limit"),
+      blockedGroup: document.getElementById("blocked-group"),
+      limitGroup: document.getElementById("limit-group"),
+      swapBtn: document.getElementById("swap-btn"),
+      submitBtn: document.getElementById("submit-btn"),
+      svg: document.getElementById("road-map"),
+      results: document.getElementById("results-section"),
+      statsPill: document.getElementById("graph-stats-pill"),
+      mapLabel: document.getElementById("map-active-label")
+    };
+
+    function createSvgElement(tag, attrs = {}) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [key, value] of Object.entries(attrs)) {
+        node.setAttribute(key, String(value));
+      }
+      return node;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function edgeMatches(road, a, b) {
+      return (road.from === a && road.to === b) || (road.from === b && road.to === a);
+    }
+
+    function updateOperationFields() {
+      const op = el.operation.value;
+      el.blockedGroup.classList.toggle("hidden", op !== "avoid_city");
+      el.limitGroup.classList.toggle("hidden", op !== "within_limit");
+    }
+
+    function populateCityDropdowns(cities) {
+      const selects = [el.origin, el.destination, el.blocked];
+      selects.forEach((selectEl) => {
+        selectEl.innerHTML = "";
+        cities.forEach((city) => {
+          const opt = document.createElement("option");
+          opt.value = city.id;
+          opt.textContent = `${city.name} (${city.province_label})`;
+          selectEl.appendChild(opt);
+        });
+      });
+
+      el.origin.value = "mashhad";
+      el.destination.value = "bojnurd";
+      el.blocked.value = "quchan";
+    }
+
+    function getHighlightedRoute() {
+      const resp = state.lastResponse;
+      if (!resp || resp.status !== "ok" || !Array.isArray(resp.routes) || resp.routes.length === 0) {
+        return null;
+      }
+      return resp.routes[state.selectedRouteIndex] || resp.routes[0];
+    }
+
+    function renderGraphSvg() {
+      el.svg.innerHTML = "";
+
+      const op = el.operation.value;
+      const originId = el.origin.value;
+      const destId = el.destination.value;
+      const blockedId = op === "avoid_city" ? el.blocked.value : null;
+      const activeRoute = getHighlightedRoute();
+      const routePath = activeRoute ? activeRoute.path : [];
+      const routeCitySet = new Set(routePath);
+
+      const routeEdgeKeys = new Set();
+      for (let i = 0; i < routePath.length - 1; i++) {
+        const a = routePath[i];
+        const b = routePath[i + 1];
+        routeEdgeKeys.add(`${a}--${b}`);
+        routeEdgeKeys.add(`${b}--${a}`);
+      }
+
+      const edgesLayer = createSvgElement("g", { id: "edges-layer" });
+      const labelsLayer = createSvgElement("g", { id: "edge-labels-layer" });
+      const nodesLayer = createSvgElement("g", { id: "nodes-layer" });
+
+      state.roads.forEach((road) => {
+        const p1 = CITY_POSITIONS[road.from];
+        const p2 = CITY_POSITIONS[road.to];
+        if (!p1 || !p2) return;
+
+        const isActive = routeEdgeKeys.has(`${road.from}--${road.to}`);
+        const touchesBlocked = blockedId && (road.from === blockedId || road.to === blockedId);
+
+        let lineClass = "edge-line";
+        if (isActive) {
+          lineClass += " active";
+        } else if (touchesBlocked) {
+          lineClass += " blocked-edge";
+        } else if (routePath.length > 1) {
+          lineClass += " dimmed";
+        }
+
+        const line = createSvgElement("line", {
+          x1: p1.x,
+          y1: p1.y,
+          x2: p2.x,
+          y2: p2.y,
+          class: lineClass
+        });
+        edgesLayer.appendChild(line);
+
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        const badgeW = 34;
+        const badgeH = 19;
+
+        const labelBg = createSvgElement("rect", {
+          x: mx - badgeW / 2,
+          y: my - badgeH / 2,
+          width: badgeW,
+          height: badgeH,
+          class: isActive ? "edge-label-bg active" : "edge-label-bg"
+        });
+        const labelTxt = createSvgElement("text", {
+          x: mx,
+          y: my,
+          class: isActive ? "edge-label-text active" : "edge-label-text"
+        });
+        labelTxt.textContent = `${road.distance}`;
+
+        labelsLayer.appendChild(labelBg);
+        labelsLayer.appendChild(labelTxt);
+      });
+
+      state.cities.forEach((city) => {
+        const pos = CITY_POSITIONS[city.id];
+        if (!pos) return;
+
+        const g = createSvgElement("g", {
+          class: "city-node",
+          transform: `translate(${pos.x}, ${pos.y})`
+        });
+
+        const isOrigin = city.id === originId;
+        const isDest = city.id === destId;
+        const isBlocked = city.id === blockedId;
+        const isOnRoute = routeCitySet.has(city.id);
+
+        let circleClass = "city-circle ";
+        circleClass += city.province === "north_khorasan" ? "north" : "razavi";
+
+        if (isBlocked) {
+          circleClass += " blocked";
+        } else if (isOrigin && isDest) {
+          circleClass += " origin";
+        } else if (isOrigin) {
+          circleClass += " origin";
+        } else if (isDest) {
+          circleClass += " destination";
+        } else if (isOnRoute) {
+          circleClass += " on-route";
+        }
+
+        const radius = isOrigin || isDest || isBlocked ? 17 : isOnRoute ? 15 : 13;
+        const circle = createSvgElement("circle", {
+          r: radius,
+          class: circleClass
+        });
+        g.appendChild(circle);
+
+        let tagText = "";
+        let tagBg = "";
+        if (isBlocked) {
+          tagText = "X";
+          tagBg = "#b91c1c";
+        } else if (isOrigin && isDest) {
+          tagText = "S=E";
+          tagBg = "#0284c7";
+        } else if (isOrigin) {
+          tagText = "S";
+          tagBg = "#16a34a";
+        } else if (isDest) {
+          tagText = "E";
+          tagBg = "#dc2626";
+        }
+
+        if (tagText) {
+          const pill = createSvgElement("circle", {
+            r: 8.5,
+            fill: tagBg
+          });
+          const tag = createSvgElement("text", {
+            x: 0,
+            y: 0,
+            class: "city-role-tag"
+          });
+          tag.textContent = tagText;
+          g.appendChild(pill);
+          g.appendChild(tag);
+        }
+
+        const label = createSvgElement("text", {
+          x: 0,
+          y: pos.labelDy,
+          class: "city-label"
+        });
+        label.textContent = city.name;
+        g.appendChild(label);
+
+        g.addEventListener("click", (ev) => {
+          if (ev.altKey) {
+            el.operation.value = "avoid_city";
+            updateOperationFields();
+            el.blocked.value = city.id;
+          } else if (ev.shiftKey) {
+            el.destination.value = city.id;
+          } else {
+            el.origin.value = city.id;
+          }
+          renderGraphSvg();
+        });
+
+        nodesLayer.appendChild(g);
+      });
+
+      el.svg.appendChild(edgesLayer);
+      el.svg.appendChild(labelsLayer);
+      el.svg.appendChild(nodesLayer);
+    }
+
+    function renderResults(resp) {
+      if (!resp) return;
+
+      if (resp.status === "error") {
+        const isNoRoute = resp.error_code === "no_route_found";
+        const bannerClass = isNoRoute ? "no-route" : "error";
+        const titles = {
+          city_not_found: "City Not Found (city_not_found)",
+          no_route_found: "No Route Found (no_route_found)",
+          invalid_limit: "Invalid Distance Limit (invalid_limit)",
+          invalid_operation: "Invalid Operation",
+          invalid_request: "Invalid Request"
+        };
+        const title = titles[resp.error_code] || "Query Error";
+
+        el.mapLabel.textContent = title;
+        el.results.innerHTML = `
+          <div class="banner ${bannerClass}">
+            <div class="banner-title">${escapeHtml(title)}</div>
+            <p class="banner-text">${escapeHtml(resp.message)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (resp.result_type === "same_city") {
+        el.mapLabel.textContent = `Same City: ${resp.city_name} (0 km)`;
+        el.results.innerHTML = `
+          <div class="banner same-city">
+            <div class="banner-title">Origin &amp; Destination Match (same_city)</div>
+            <p class="banner-text">${escapeHtml(resp.message)}</p>
+          </div>
+          <div class="summary-strip">
+            <div class="stat-box">
+              <div class="stat-label">City</div>
+              <div class="stat-value">${escapeHtml(resp.city_name)}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Total Distance</div>
+              <div class="stat-value">0 km</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const routes = resp.routes || [];
+      const activeRoute = getHighlightedRoute();
+      if (!activeRoute) return;
+
+      const opLabels = {
+        shortest_dijkstra: "Shortest Route (Dijkstra)",
+        shortest_findall: "Shortest Route (findall)",
+        all_routes: "All Simple Routes",
+        avoid_city: "Avoid Blocked City",
+        within_limit: "Within Distance Limit"
+      };
+      const opLabel = opLabels[resp.operation] || resp.operation;
+      el.mapLabel.textContent = `${opLabel} — ${activeRoute.distance} km`;
+
+      const segmentsHtml = activeRoute.segments && activeRoute.segments.length > 0
+        ? activeRoute.segments.map((seg, idx) => {
+            const prefix = idx === 0
+              ? `<span class="seg-city">${escapeHtml(seg.from_name)}</span>`
+              : "";
+            return `${prefix}<span class="seg-arrow">── ${seg.distance} km →</span><span class="seg-city">${escapeHtml(seg.to_name)}</span>`;
+          }).join("")
+        : `<span class="seg-city">${escapeHtml(activeRoute.path_names.join(" → "))}</span>`;
+
+      const routeCardsHtml = routes.map((route, idx) => {
+        const isActive = idx === state.selectedRouteIndex ? " active" : "";
+        return `
+          <button type="button" class="route-card${isActive}" data-route-index="${idx}">
+            <span class="route-rank">#${idx + 1}</span>
+            <span class="route-path-text">${escapeHtml(route.path_names.join(" → "))}</span>
+            <span class="route-distance-badge">${route.distance} km</span>
+          </button>
+        `;
+      }).join("");
+
+      el.results.innerHTML = `
+        <div class="banner ok">
+          <div class="banner-title">${escapeHtml(opLabel)}</div>
+          <p class="banner-text">${escapeHtml(resp.message)}</p>
+        </div>
+
+        <div class="summary-strip">
+          <div class="stat-box">
+            <div class="stat-label">Selected Route Distance</div>
+            <div class="stat-value">${activeRoute.distance} km</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Cities Visited</div>
+            <div class="stat-value">${activeRoute.path.length}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Road Segments</div>
+            <div class="stat-value">${Math.max(0, activeRoute.path.length - 1)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Routes Returned</div>
+            <div class="stat-value">${routes.length}</div>
+          </div>
+        </div>
+
+        <div class="segment-list">${segmentsHtml}</div>
+
+        <div class="routes-list">${routeCardsHtml}</div>
+      `;
+
+      el.results.querySelectorAll(".route-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedRouteIndex = Number(btn.getAttribute("data-route-index"));
+          renderGraphSvg();
+          renderResults(state.lastResponse);
+        });
+      });
+    }
+
+    async function runQuery() {
+      el.submitBtn.disabled = true;
+      el.submitBtn.textContent = "Searching...";
+      try {
+        const payload = {
+          operation: el.operation.value,
+          origin: el.origin.value,
+          destination: el.destination.value,
+          blocked: el.blocked.value,
+          limit: el.limit.value
+        };
+
+        const res = await fetch("/api/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        state.lastResponse = data;
+        state.selectedRouteIndex = 0;
+        renderGraphSvg();
+        renderResults(data);
+      } catch (err) {
+        el.results.innerHTML = `
+          <div class="banner error">
+            <div class="banner-title">Connection Error</div>
+            <p class="banner-text">Could not communicate with the SWI-Prolog server: ${escapeHtml(err.message)}</p>
+          </div>
+        `;
+      } finally {
+        el.submitBtn.disabled = false;
+        el.submitBtn.textContent = "Find Route";
+      }
+    }
+
+    function applyPreset(preset) {
+      if (preset === "dijkstra") {
+        el.operation.value = "shortest_dijkstra";
+        el.origin.value = "mashhad";
+        el.destination.value = "bojnurd";
+      } else if (preset === "all") {
+        el.operation.value = "all_routes";
+        el.origin.value = "mashhad";
+        el.destination.value = "bojnurd";
+      } else if (preset === "avoid") {
+        el.operation.value = "avoid_city";
+        el.origin.value = "mashhad";
+        el.destination.value = "bojnurd";
+        el.blocked.value = "quchan";
+      } else if (preset === "limit300") {
+        el.operation.value = "within_limit";
+        el.origin.value = "mashhad";
+        el.destination.value = "bojnurd";
+        el.limit.value = "300";
+      } else if (preset === "same") {
+        el.operation.value = "shortest_dijkstra";
+        el.origin.value = "mashhad";
+        el.destination.value = "mashhad";
+      } else if (preset === "no_route") {
+        el.operation.value = "within_limit";
+        el.origin.value = "mashhad";
+        el.destination.value = "bojnurd";
+        el.limit.value = "50";
+      } else if (preset === "bad_limit") {
+        el.operation.value = "within_limit";
+        el.origin.value = "mashhad";
+        el.destination.value = "bojnurd";
+        el.limit.value = "-10";
+      }
+      updateOperationFields();
+      runQuery();
+    }
+
+    async function initApp() {
+      try {
+        const res = await fetch("/api/graph");
+        const graph = await res.json();
+        state.cities = graph.cities || [];
+        state.roads = graph.roads || [];
+        state.cityMap = Object.fromEntries(state.cities.map((c) => [c.id, c]));
+
+        el.statsPill.textContent = `${state.cities.length} Cities • ${state.roads.length} Roads`;
+        populateCityDropdowns(state.cities);
+        updateOperationFields();
+        renderGraphSvg();
+        await runQuery();
+      } catch (err) {
+        el.statsPill.textContent = "Server Offline";
+        el.results.innerHTML = `
+          <div class="banner error">
+            <div class="banner-title">Failed to Load Graph</div>
+            <p class="banner-text">${escapeHtml(err.message)}</p>
+          </div>
+        `;
+      }
+    }
+
+    el.operation.addEventListener("change", () => {
+      updateOperationFields();
+      renderGraphSvg();
+    });
+    el.origin.addEventListener("change", renderGraphSvg);
+    el.destination.addEventListener("change", renderGraphSvg);
+    el.blocked.addEventListener("change", renderGraphSvg);
+
+    el.swapBtn.addEventListener("click", () => {
+      const tmp = el.origin.value;
+      el.origin.value = el.destination.value;
+      el.destination.value = tmp;
+      renderGraphSvg();
+    });
+
+    el.form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      runQuery();
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-preset")));
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
