@@ -1,4 +1,4 @@
-:- module(knowledge_base, [road/3, city_name/2, city_province/2]).
+:- module(knowledge_base, [road/3, city_name/2, city_province/2, city_coords/3]).
 
 city_name(mashhad, 'Mashhad').
 city_name(chenaran, 'Chenaran').
@@ -19,6 +19,16 @@ city_province(torbat_heydarieh, razavi_khorasan).
 city_province(shirvan, north_khorasan).
 city_province(bojnurd, north_khorasan).
 city_province(esfarayen, north_khorasan).
+
+city_coords(mashhad, 36.2972, 59.6067).
+city_coords(chenaran, 36.6381, 59.1184).
+city_coords(quchan, 37.1008, 58.5054).
+city_coords(neyshabur, 36.2132, 58.7943).
+city_coords(sabzevar, 36.2152, 57.6678).
+city_coords(torbat_heydarieh, 35.2875, 59.2215).
+city_coords(shirvan, 37.3968, 57.9310).
+city_coords(bojnurd, 37.4745, 57.3233).
+city_coords(esfarayen, 37.0762, 57.5099).
 
 road(mashhad, chenaran, 61).
 road(chenaran, quchan, 76).

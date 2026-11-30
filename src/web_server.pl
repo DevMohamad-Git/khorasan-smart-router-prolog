@@ -45,10 +45,11 @@ resolve_web_index(IndexPath) :-
 
 handle_graph_api(_Request) :-
     findall(
-        _{id: City, name: Name, province: Province, province_label: ProvinceLabel},
+        _{id: City, name: Name, province: Province, province_label: ProvinceLabel, lat: Lat, lon: Lon},
         (   city_name(City, Name),
             city_province(City, Province),
-            province_label(Province, ProvinceLabel)
+            province_label(Province, ProvinceLabel),
+            city_coords(City, Lat, Lon)
         ),
         Cities
     ),

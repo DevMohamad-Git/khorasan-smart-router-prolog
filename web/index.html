@@ -53,7 +53,7 @@
     }
 
     .app-shell {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
       padding: 20px 24px 36px;
     }
@@ -154,13 +154,20 @@
     }
 
     .card-header {
-      padding: 15px 20px;
+      padding: 13px 20px;
       border-bottom: 1px solid var(--border);
       background: var(--surface-alt);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .card-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .card-header h2 {
@@ -172,6 +179,65 @@
     .card-subtitle {
       font-size: 0.78rem;
       color: var(--text-soft);
+    }
+
+    .map-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .mode-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+    }
+
+    .mode-badge.osm {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .mode-badge.offline {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
     }
 
     .card-body {
@@ -237,7 +303,7 @@
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     .primary-btn {
@@ -317,8 +383,20 @@
     }
 
     .map-wrapper {
-      padding: 14px 16px 10px;
-      background: radial-gradient(circle at top right, #f8fafc, #f1f5f9);
+      position: relative;
+      background: #e8eef5;
+      min-height: 500px;
+    }
+
+    #leaflet-map {
+      width: 100%;
+      height: 520px;
+      z-index: 1;
+    }
+
+    #svg-map-container {
+      padding: 12px 16px 8px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
     }
 
     svg#road-map {
@@ -360,7 +438,6 @@
     }
 
     .results-section {
-      margin-top: 18px;
       border-top: 1px solid var(--border);
       padding: 18px 20px 20px;
       background: var(--surface);
@@ -537,9 +614,45 @@
       white-space: nowrap;
     }
 
+    .province-poly-north {
+      fill: rgba(5, 150, 105, 0.08);
+      stroke: rgba(5, 150, 105, 0.5);
+      stroke-width: 1.8;
+      stroke-dasharray: 5 4;
+    }
+
+    .province-poly-razavi {
+      fill: rgba(37, 99, 235, 0.06);
+      stroke: rgba(37, 99, 235, 0.45);
+      stroke-width: 1.8;
+      stroke-dasharray: 5 4;
+    }
+
+    .province-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .graticule-line {
+      stroke: #cbd5e1;
+      stroke-width: 0.75;
+      stroke-dasharray: 2 4;
+      opacity: 0.7;
+    }
+
+    .graticule-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      fill: #64748b;
+    }
+
     .edge-line {
       stroke: #94a3b8;
-      stroke-width: 3;
+      stroke-width: 2.8;
       stroke-linecap: round;
       transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
     }
@@ -556,7 +669,7 @@
 
     .edge-line.active {
       stroke: var(--route);
-      stroke-width: 6.5;
+      stroke-width: 6;
       opacity: 1;
     }
 
@@ -575,7 +688,7 @@
     }
 
     .edge-label-text {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       fill: #334155;
       text-anchor: middle;
@@ -592,7 +705,7 @@
 
     .city-circle {
       fill: #ffffff;
-      stroke-width: 3.5;
+      stroke-width: 3.2;
       transition: transform 0.15s ease, fill 0.15s ease, stroke 0.15s ease;
     }
 
@@ -611,19 +724,19 @@
     .city-circle.on-route {
       fill: #ffedd5;
       stroke: var(--route);
-      stroke-width: 4.5;
+      stroke-width: 4.2;
     }
 
     .city-circle.origin {
       fill: #dcfce7;
       stroke: var(--origin);
-      stroke-width: 5;
+      stroke-width: 4.6;
     }
 
     .city-circle.destination {
       fill: #fee2e2;
       stroke: var(--dest);
-      stroke-width: 5;
+      stroke-width: 4.6;
     }
 
     .city-circle.blocked {
@@ -634,10 +747,9 @@
     }
 
     .city-label {
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
       fill: #0f172a;
-      text-anchor: middle;
       paint-order: stroke;
       stroke: #f8fafc;
       stroke-width: 4px;
@@ -645,11 +757,106 @@
     }
 
     .city-role-tag {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
       fill: #ffffff;
       text-anchor: middle;
       dominant-baseline: central;
+    }
+
+    .leaflet-dist-pill {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+      white-space: nowrap;
+      text-align: center;
+      transform: translate(-50%, -50%);
+    }
+
+    .leaflet-dist-pill.active {
+      background: #fff7ed;
+      border-color: #ea580c;
+      color: #c2410c;
+      z-index: 650 !important;
+    }
+
+    .leaflet-city-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+
+    .leaflet-city-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3.5px solid #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+    }
+
+    .leaflet-city-dot.north {
+      border-color: #059669;
+    }
+
+    .leaflet-city-dot.on-route {
+      border-color: #ea580c;
+      background: #ffedd5;
+    }
+
+    .leaflet-city-dot.origin {
+      border-color: #16a34a;
+      background: #16a34a;
+      width: 28px;
+      height: 28px;
+    }
+
+    .leaflet-city-dot.destination {
+      border-color: #dc2626;
+      background: #dc2626;
+      width: 28px;
+      height: 28px;
+    }
+
+    .leaflet-city-dot.same-city {
+      border-color: #0284c7;
+      background: #0284c7;
+      width: 28px;
+      height: 28px;
+    }
+
+    .leaflet-city-dot.blocked {
+      border-color: #b91c1c;
+      background: #b91c1c;
+      border-style: dashed;
+      width: 28px;
+      height: 28px;
+    }
+
+    .leaflet-city-name {
+      margin-top: 3px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
     }
 
     .empty-state {
@@ -666,7 +873,7 @@
         <div class="brand-badge">KSR</div>
         <div>
           <h1>Khorasan Smart Intercity Router</h1>
-          <p>Interactive SWI-Prolog Graph Search &amp; Route Optimization Web GUI</p>
+          <p>SWI-Prolog Graph Search with Real Geographic Map &amp; Offline Geo-SVG</p>
         </div>
       </div>
       <div class="status-pills">
@@ -678,8 +885,10 @@
     <div class="layout">
       <aside class="card">
         <div class="card-header">
-          <h2>Route Query Controls</h2>
-          <span class="card-subtitle">5 Prolog Engines</span>
+          <div class="card-header-left">
+            <h2>Route Query Controls</h2>
+            <span class="card-subtitle">5 Prolog Engines</span>
+          </div>
         </div>
         <div class="card-body">
           <form id="query-form">
@@ -734,19 +943,33 @@
           </div>
 
           <div class="map-hint">
-            <strong>Map tip:</strong> Click any city node on the SVG map to set <strong>Origin</strong>, <strong>Shift+Click</strong> for <strong>Destination</strong>, or <strong>Alt+Click</strong> for <strong>Blocked City</strong>.
+            <strong>Map tip:</strong> Click any city on either map to set <strong>Origin</strong>, <strong>Shift+Click</strong> for <strong>Destination</strong>, or <strong>Alt+Click</strong> for <strong>Blocked City</strong>.
           </div>
         </div>
       </aside>
 
       <main class="card">
         <div class="card-header">
-          <h2>Khorasan Road Network Map (km)</h2>
-          <span class="card-subtitle" id="map-active-label">Ready</span>
+          <div class="card-header-left">
+            <h2>Khorasan Geographic Road Network (km)</h2>
+            <span class="card-subtitle" id="map-active-label">Initializing map...</span>
+          </div>
+          <div class="map-controls-bar">
+            <span class="mode-badge" id="map-mode-badge">Detecting network...</span>
+            <div class="mode-switch" role="group" aria-label="Map display mode">
+              <button type="button" class="mode-btn" id="mode-osm-btn">Real Map (OSM)</button>
+              <button type="button" class="mode-btn active" id="mode-svg-btn">Offline Geo-SVG</button>
+            </div>
+          </div>
         </div>
+
         <div class="map-wrapper">
-          <svg id="road-map" viewBox="0 0 860 510" role="img" aria-label="Khorasan Intercity Road Network Graph"></svg>
+          <div id="leaflet-map" class="hidden" aria-label="Real OpenStreetMap of Khorasan"></div>
+          <div id="svg-map-container">
+            <svg id="road-map" viewBox="0 0 860 540" role="img" aria-label="Geographic SVG Map of Khorasan"></svg>
+          </div>
         </div>
+
         <div class="legend">
           <span class="legend-item"><span class="legend-swatch" style="background: #ffffff; border: 3px solid var(--razavi);"></span> Razavi Khorasan</span>
           <span class="legend-item"><span class="legend-swatch" style="background: #ffffff; border: 3px solid var(--north);"></span> North Khorasan</span>
@@ -764,16 +987,64 @@
   </div>
 
   <script>
-    const CITY_POSITIONS = {
-      bojnurd:          { x: 145, y: 95,  labelDy: -24 },
-      shirvan:          { x: 325, y: 95,  labelDy: -24 },
-      quchan:           { x: 475, y: 112, labelDy: -24 },
-      chenaran:         { x: 650, y: 135, labelDy: -24 },
-      mashhad:          { x: 760, y: 262, labelDy: 29  },
-      esfarayen:        { x: 215, y: 235, labelDy: -24 },
-      sabzevar:         { x: 170, y: 398, labelDy: 29  },
-      neyshabur:        { x: 465, y: 378, labelDy: 29  },
-      torbat_heydarieh: { x: 710, y: 440, labelDy: 29  }
+    const LEAFLET_CSS_URL = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    const LEAFLET_JS_URL = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+
+    const NORTH_KHORASAN_BORDER = [
+      [37.90, 56.15],
+      [38.05, 56.90],
+      [37.95, 57.55],
+      [37.68, 58.18],
+      [37.38, 58.32],
+      [37.18, 58.25],
+      [36.92, 57.92],
+      [36.85, 57.42],
+      [36.78, 56.85],
+      [37.05, 56.25],
+      [37.50, 56.05]
+    ];
+
+    const RAZAVI_KHORASAN_BORDER = [
+      [36.78, 56.85],
+      [36.85, 57.42],
+      [36.92, 57.92],
+      [37.18, 58.25],
+      [37.38, 58.32],
+      [37.68, 58.18],
+      [37.45, 59.20],
+      [36.95, 60.20],
+      [36.55, 61.10],
+      [35.50, 61.10],
+      [34.60, 60.70],
+      [34.55, 59.20],
+      [34.65, 57.70],
+      [34.80, 56.80],
+      [35.75, 56.50],
+      [36.45, 56.60]
+    ];
+
+    const SVG_LABEL_OFFSETS = {
+      bojnurd:          { dx: -6,  dy: -23, anchor: "middle" },
+      shirvan:          { dx: 0,   dy: -23, anchor: "middle" },
+      quchan:           { dx: 6,   dy: -23, anchor: "middle" },
+      chenaran:         { dx: 18,  dy: -20, anchor: "start" },
+      mashhad:          { dx: 22,  dy: 4,   anchor: "start" },
+      esfarayen:        { dx: -22, dy: 4,   anchor: "end" },
+      sabzevar:         { dx: 0,   dy: 28,  anchor: "middle" },
+      neyshabur:        { dx: 0,   dy: 28,  anchor: "middle" },
+      torbat_heydarieh: { dx: 0,   dy: 28,  anchor: "middle" }
+    };
+
+    const GEO_BOUNDS = {
+      latMin: 34.55,
+      latMax: 38.10,
+      lonMin: 56.00,
+      lonMax: 61.15,
+      refLat: 36.5,
+      width: 860,
+      height: 540,
+      padX: 38,
+      padY: 30
     };
 
     const state = {
@@ -781,7 +1052,15 @@
       cityMap: {},
       roads: [],
       lastResponse: null,
-      selectedRouteIndex: 0
+      selectedRouteIndex: 0,
+      mapMode: "svg",
+      leafletLoaded: false,
+      leafletMap: null,
+      leafletLayers: null,
+      leafletFitted: false,
+      tileLoadedOnce: false,
+      tileErrorCount: 0,
+      autoFallbackTimer: null
     };
 
     const el = {
@@ -796,10 +1075,33 @@
       swapBtn: document.getElementById("swap-btn"),
       submitBtn: document.getElementById("submit-btn"),
       svg: document.getElementById("road-map"),
+      svgContainer: document.getElementById("svg-map-container"),
+      leafletDiv: document.getElementById("leaflet-map"),
+      modeOsmBtn: document.getElementById("mode-osm-btn"),
+      modeSvgBtn: document.getElementById("mode-svg-btn"),
+      modeBadge: document.getElementById("map-mode-badge"),
       results: document.getElementById("results-section"),
       statsPill: document.getElementById("graph-stats-pill"),
       mapLabel: document.getElementById("map-active-label")
     };
+
+    function projectGeo(lat, lon) {
+      const cosLat = Math.cos((GEO_BOUNDS.refLat * Math.PI) / 180);
+      const geoWidth = (GEO_BOUNDS.lonMax - GEO_BOUNDS.lonMin) * cosLat;
+      const geoHeight = GEO_BOUNDS.latMax - GEO_BOUNDS.latMin;
+      const plotW = GEO_BOUNDS.width - GEO_BOUNDS.padX * 2;
+      const plotH = GEO_BOUNDS.height - GEO_BOUNDS.padY * 2;
+      const scale = Math.min(plotW / geoWidth, plotH / geoHeight);
+      const renderedW = geoWidth * scale;
+      const renderedH = geoHeight * scale;
+      const offsetX = (GEO_BOUNDS.width - renderedW) / 2;
+      const offsetY = (GEO_BOUNDS.height - renderedH) / 2;
+
+      return {
+        x: offsetX + (lon - GEO_BOUNDS.lonMin) * cosLat * scale,
+        y: offsetY + (GEO_BOUNDS.latMax - lat) * scale
+      };
+    }
 
     function createSvgElement(tag, attrs = {}) {
       const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -815,10 +1117,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    function edgeMatches(road, a, b) {
-      return (road.from === a && road.to === b) || (road.from === b && road.to === a);
     }
 
     function updateOperationFields() {
@@ -852,9 +1150,7 @@
       return resp.routes[state.selectedRouteIndex] || resp.routes[0];
     }
 
-    function renderGraphSvg() {
-      el.svg.innerHTML = "";
-
+    function getMapRenderContext() {
       const op = el.operation.value;
       const originId = el.origin.value;
       const destId = el.destination.value;
@@ -862,8 +1158,8 @@
       const activeRoute = getHighlightedRoute();
       const routePath = activeRoute ? activeRoute.path : [];
       const routeCitySet = new Set(routePath);
-
       const routeEdgeKeys = new Set();
+
       for (let i = 0; i < routePath.length - 1; i++) {
         const a = routePath[i];
         const b = routePath[i + 1];
@@ -871,80 +1167,248 @@
         routeEdgeKeys.add(`${b}--${a}`);
       }
 
+      return { originId, destId, blockedId, routePath, routeCitySet, routeEdgeKeys };
+    }
+
+    function handleCityNodeClick(cityId, ev) {
+      if (ev.altKey) {
+        el.operation.value = "avoid_city";
+        updateOperationFields();
+        el.blocked.value = cityId;
+      } else if (ev.shiftKey) {
+        el.destination.value = cityId;
+      } else {
+        el.origin.value = cityId;
+      }
+      renderActiveMap();
+    }
+
+    function updateModeUi(badgeText, badgeKind) {
+      const isOsm = state.mapMode === "osm";
+      el.modeOsmBtn.classList.toggle("active", isOsm);
+      el.modeSvgBtn.classList.toggle("active", !isOsm);
+      el.leafletDiv.classList.toggle("hidden", !isOsm);
+      el.svgContainer.classList.toggle("hidden", isOsm);
+
+      el.modeBadge.textContent = badgeText;
+      el.modeBadge.className = "mode-badge" + (badgeKind ? " " + badgeKind : "");
+
+      if (isOsm && state.leafletMap) {
+        setTimeout(() => {
+          state.leafletMap.invalidateSize();
+          if (!state.leafletFitted && state.cities.length > 0) {
+            const bounds = L.latLngBounds(state.cities.map((c) => [c.lat, c.lon]));
+            state.leafletMap.fitBounds(bounds, { padding: [45, 45] });
+            state.leafletFitted = true;
+          }
+        }, 40);
+      }
+    }
+
+    function renderActiveMap() {
+      if (state.mapMode === "osm" && state.leafletLoaded) {
+        renderLeafletMap();
+      } else {
+        renderGeoSvg();
+      }
+    }
+
+    function renderGeoSvg() {
+      el.svg.innerHTML = "";
+
+      const ctx = getMapRenderContext();
+
+      const bgLayer = createSvgElement("g", { id: "geo-bg-layer" });
+      const bordersLayer = createSvgElement("g", { id: "province-borders-layer" });
       const edgesLayer = createSvgElement("g", { id: "edges-layer" });
       const labelsLayer = createSvgElement("g", { id: "edge-labels-layer" });
       const nodesLayer = createSvgElement("g", { id: "nodes-layer" });
 
+      [35, 36, 37, 38].forEach((lat) => {
+        const pStart = projectGeo(lat, GEO_BOUNDS.lonMin);
+        const pEnd = projectGeo(lat, GEO_BOUNDS.lonMax);
+        bgLayer.appendChild(createSvgElement("line", {
+          x1: pStart.x,
+          y1: pStart.y,
+          x2: pEnd.x,
+          y2: pEnd.y,
+          class: "graticule-line"
+        }));
+        const lbl = createSvgElement("text", {
+          x: 10,
+          y: pStart.y - 4,
+          class: "graticule-label"
+        });
+        lbl.textContent = `${lat}°N`;
+        bgLayer.appendChild(lbl);
+      });
+
+      [57, 58, 59, 60, 61].forEach((lon) => {
+        const pTop = projectGeo(GEO_BOUNDS.latMax, lon);
+        const pBot = projectGeo(GEO_BOUNDS.latMin, lon);
+        bgLayer.appendChild(createSvgElement("line", {
+          x1: pTop.x,
+          y1: pTop.y,
+          x2: pBot.x,
+          y2: pBot.y,
+          class: "graticule-line"
+        }));
+        const lbl = createSvgElement("text", {
+          x: pBot.x + 4,
+          y: GEO_BOUNDS.height - 8,
+          class: "graticule-label"
+        });
+        lbl.textContent = `${lon}°E`;
+        bgLayer.appendChild(lbl);
+      });
+
+      const northPoints = NORTH_KHORASAN_BORDER
+        .map(([lat, lon]) => {
+          const p = projectGeo(lat, lon);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        })
+        .join(" ");
+      bordersLayer.appendChild(createSvgElement("polygon", {
+        points: northPoints,
+        class: "province-poly-north"
+      }));
+
+      const razaviPoints = RAZAVI_KHORASAN_BORDER
+        .map(([lat, lon]) => {
+          const p = projectGeo(lat, lon);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        })
+        .join(" ");
+      bordersLayer.appendChild(createSvgElement("polygon", {
+        points: razaviPoints,
+        class: "province-poly-razavi"
+      }));
+
+      const northTitlePos = projectGeo(37.75, 57.10);
+      const northTitle = createSvgElement("text", {
+        x: northTitlePos.x,
+        y: northTitlePos.y,
+        fill: "#047857",
+        class: "province-title",
+        "text-anchor": "middle"
+      });
+      northTitle.textContent = "North Khorasan";
+      bordersLayer.appendChild(northTitle);
+
+      const razaviTitlePos = projectGeo(35.30, 58.10);
+      const razaviTitle = createSvgElement("text", {
+        x: razaviTitlePos.x,
+        y: razaviTitlePos.y,
+        fill: "#1d4ed8",
+        class: "province-title",
+        "text-anchor": "middle"
+      });
+      razaviTitle.textContent = "Razavi Khorasan";
+      bordersLayer.appendChild(razaviTitle);
+
+      const compassGroup = createSvgElement("g", {
+        transform: "translate(815, 42)"
+      });
+      compassGroup.appendChild(createSvgElement("circle", {
+        r: 18,
+        fill: "rgba(255,255,255,0.85)",
+        stroke: "#cbd5e1",
+        "stroke-width": 1.2
+      }));
+      const compassArrow = createSvgElement("text", {
+        x: 0,
+        y: -2,
+        "text-anchor": "middle",
+        "font-size": "10px",
+        "font-weight": "800",
+        fill: "#334155"
+      });
+      compassArrow.textContent = "N";
+      const compassTri = createSvgElement("polygon", {
+        points: "0,-14 -4,-6 4,-6",
+        fill: "#2563eb"
+      });
+      compassGroup.appendChild(compassTri);
+      compassGroup.appendChild(compassArrow);
+      bordersLayer.appendChild(compassGroup);
+
+      const projectedCities = {};
+      state.cities.forEach((city) => {
+        if (typeof city.lat === "number" && typeof city.lon === "number") {
+          projectedCities[city.id] = projectGeo(city.lat, city.lon);
+        }
+      });
+
       state.roads.forEach((road) => {
-        const p1 = CITY_POSITIONS[road.from];
-        const p2 = CITY_POSITIONS[road.to];
+        const p1 = projectedCities[road.from];
+        const p2 = projectedCities[road.to];
         if (!p1 || !p2) return;
 
-        const isActive = routeEdgeKeys.has(`${road.from}--${road.to}`);
-        const touchesBlocked = blockedId && (road.from === blockedId || road.to === blockedId);
+        const isActive = ctx.routeEdgeKeys.has(`${road.from}--${road.to}`);
+        const touchesBlocked = ctx.blockedId && (road.from === ctx.blockedId || road.to === ctx.blockedId);
 
         let lineClass = "edge-line";
         if (isActive) {
           lineClass += " active";
         } else if (touchesBlocked) {
           lineClass += " blocked-edge";
-        } else if (routePath.length > 1) {
+        } else if (ctx.routePath.length > 1) {
           lineClass += " dimmed";
         }
 
-        const line = createSvgElement("line", {
+        edgesLayer.appendChild(createSvgElement("line", {
           x1: p1.x,
           y1: p1.y,
           x2: p2.x,
           y2: p2.y,
           class: lineClass
-        });
-        edgesLayer.appendChild(line);
+        }));
 
         const mx = (p1.x + p2.x) / 2;
         const my = (p1.y + p2.y) / 2;
-        const badgeW = 34;
-        const badgeH = 19;
+        const badgeW = 32;
+        const badgeH = 18;
 
-        const labelBg = createSvgElement("rect", {
+        labelsLayer.appendChild(createSvgElement("rect", {
           x: mx - badgeW / 2,
           y: my - badgeH / 2,
           width: badgeW,
           height: badgeH,
           class: isActive ? "edge-label-bg active" : "edge-label-bg"
-        });
+        }));
+
         const labelTxt = createSvgElement("text", {
           x: mx,
           y: my,
           class: isActive ? "edge-label-text active" : "edge-label-text"
         });
         labelTxt.textContent = `${road.distance}`;
-
-        labelsLayer.appendChild(labelBg);
         labelsLayer.appendChild(labelTxt);
       });
 
       state.cities.forEach((city) => {
-        const pos = CITY_POSITIONS[city.id];
+        const pos = projectedCities[city.id];
         if (!pos) return;
 
         const g = createSvgElement("g", {
           class: "city-node",
-          transform: `translate(${pos.x}, ${pos.y})`
+          transform: `translate(${pos.x.toFixed(2)}, ${pos.y.toFixed(2)})`
         });
 
-        const isOrigin = city.id === originId;
-        const isDest = city.id === destId;
-        const isBlocked = city.id === blockedId;
-        const isOnRoute = routeCitySet.has(city.id);
+        const titleEl = createSvgElement("title");
+        titleEl.textContent = `${city.name} (${city.province_label}) — ${city.lat.toFixed(4)}°N, ${city.lon.toFixed(4)}°E`;
+        g.appendChild(titleEl);
+
+        const isOrigin = city.id === ctx.originId;
+        const isDest = city.id === ctx.destId;
+        const isBlocked = city.id === ctx.blockedId;
+        const isOnRoute = ctx.routeCitySet.has(city.id);
 
         let circleClass = "city-circle ";
         circleClass += city.province === "north_khorasan" ? "north" : "razavi";
 
         if (isBlocked) {
           circleClass += " blocked";
-        } else if (isOrigin && isDest) {
-          circleClass += " origin";
         } else if (isOrigin) {
           circleClass += " origin";
         } else if (isDest) {
@@ -953,12 +1417,11 @@
           circleClass += " on-route";
         }
 
-        const radius = isOrigin || isDest || isBlocked ? 17 : isOnRoute ? 15 : 13;
-        const circle = createSvgElement("circle", {
+        const radius = isOrigin || isDest || isBlocked ? 15 : isOnRoute ? 13 : 11;
+        g.appendChild(createSvgElement("circle", {
           r: radius,
           class: circleClass
-        });
-        g.appendChild(circle);
+        }));
 
         let tagText = "";
         let tagBg = "";
@@ -977,47 +1440,265 @@
         }
 
         if (tagText) {
-          const pill = createSvgElement("circle", {
-            r: 8.5,
+          g.appendChild(createSvgElement("circle", {
+            r: 8,
             fill: tagBg
-          });
+          }));
           const tag = createSvgElement("text", {
             x: 0,
             y: 0,
             class: "city-role-tag"
           });
           tag.textContent = tagText;
-          g.appendChild(pill);
           g.appendChild(tag);
         }
 
+        const offset = SVG_LABEL_OFFSETS[city.id] || { dx: 0, dy: -20, anchor: "middle" };
         const label = createSvgElement("text", {
-          x: 0,
-          y: pos.labelDy,
+          x: offset.dx,
+          y: offset.dy,
+          "text-anchor": offset.anchor,
           class: "city-label"
         });
         label.textContent = city.name;
         g.appendChild(label);
 
-        g.addEventListener("click", (ev) => {
-          if (ev.altKey) {
-            el.operation.value = "avoid_city";
-            updateOperationFields();
-            el.blocked.value = city.id;
-          } else if (ev.shiftKey) {
-            el.destination.value = city.id;
-          } else {
-            el.origin.value = city.id;
-          }
-          renderGraphSvg();
-        });
-
+        g.addEventListener("click", (ev) => handleCityNodeClick(city.id, ev));
         nodesLayer.appendChild(g);
       });
 
+      el.svg.appendChild(bgLayer);
+      el.svg.appendChild(bordersLayer);
       el.svg.appendChild(edgesLayer);
       el.svg.appendChild(labelsLayer);
       el.svg.appendChild(nodesLayer);
+    }
+
+    function ensureLeafletInitialized() {
+      if (state.leafletMap || typeof L === "undefined") return;
+
+      state.leafletMap = L.map("leaflet-map", {
+        center: [36.55, 58.45],
+        zoom: 7,
+        zoomControl: true
+      });
+
+      const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors"
+      });
+
+      tileLayer.on("tileload", () => {
+        state.tileLoadedOnce = true;
+        if (state.autoFallbackTimer) {
+          clearTimeout(state.autoFallbackTimer);
+          state.autoFallbackTimer = null;
+        }
+        if (state.mapMode === "osm") {
+          updateModeUi("OSM Live Map", "osm");
+        }
+      });
+
+      tileLayer.on("tileerror", () => {
+        state.tileErrorCount += 1;
+        if (!state.tileLoadedOnce && state.tileErrorCount >= 4 && state.mapMode === "osm") {
+          fallbackToOfflineSvg("Offline Geo-SVG (OSM Tiles Unavailable)");
+        }
+      });
+
+      tileLayer.addTo(state.leafletMap);
+      state.leafletLayers = L.layerGroup().addTo(state.leafletMap);
+
+      if (state.cities.length > 0) {
+        const bounds = L.latLngBounds(state.cities.map((c) => [c.lat, c.lon]));
+        state.leafletMap.fitBounds(bounds, { padding: [45, 45] });
+        state.leafletFitted = true;
+      }
+    }
+
+    function renderLeafletMap() {
+      ensureLeafletInitialized();
+      if (!state.leafletMap || !state.leafletLayers) return;
+
+      state.leafletLayers.clearLayers();
+      const ctx = getMapRenderContext();
+
+      state.roads.forEach((road) => {
+        const c1 = state.cityMap[road.from];
+        const c2 = state.cityMap[road.to];
+        if (!c1 || !c2) return;
+
+        const isActive = ctx.routeEdgeKeys.has(`${road.from}--${road.to}`);
+        const touchesBlocked = ctx.blockedId && (road.from === ctx.blockedId || road.to === ctx.blockedId);
+
+        let color = "#64748b";
+        let weight = 3;
+        let opacity = 0.72;
+        let dashArray = null;
+
+        if (isActive) {
+          color = "#ea580c";
+          weight = 6;
+          opacity = 0.96;
+        } else if (touchesBlocked) {
+          color = "#ef4444";
+          weight = 2.5;
+          opacity = 0.38;
+          dashArray = "6, 6";
+        } else if (ctx.routePath.length > 1) {
+          opacity = 0.35;
+        }
+
+        const line = L.polyline([[c1.lat, c1.lon], [c2.lat, c2.lon]], {
+          color,
+          weight,
+          opacity,
+          dashArray
+        });
+        line.addTo(state.leafletLayers);
+
+        const midLat = (c1.lat + c2.lat) / 2;
+        const midLon = (c1.lon + c2.lon) / 2;
+        const distIcon = L.divIcon({
+          className: "",
+          html: `<div class="leaflet-dist-pill${isActive ? " active" : ""}">${road.distance}</div>`,
+          iconSize: [0, 0]
+        });
+        L.marker([midLat, midLon], { icon: distIcon, interactive: false }).addTo(state.leafletLayers);
+      });
+
+      state.cities.forEach((city) => {
+        const isOrigin = city.id === ctx.originId;
+        const isDest = city.id === ctx.destId;
+        const isBlocked = city.id === ctx.blockedId;
+        const isOnRoute = ctx.routeCitySet.has(city.id);
+
+        let dotClass = "leaflet-city-dot";
+        if (city.province === "north_khorasan") dotClass += " north";
+
+        let tag = "";
+        if (isBlocked) {
+          dotClass += " blocked";
+          tag = "X";
+        } else if (isOrigin && isDest) {
+          dotClass += " same-city";
+          tag = "S=E";
+        } else if (isOrigin) {
+          dotClass += " origin";
+          tag = "S";
+        } else if (isDest) {
+          dotClass += " destination";
+          tag = "E";
+        } else if (isOnRoute) {
+          dotClass += " on-route";
+        }
+
+        const cityIcon = L.divIcon({
+          className: "",
+          html: `<div class="leaflet-city-marker"><div class="${dotClass}">${tag}</div><div class="leaflet-city-name">${escapeHtml(city.name)}</div></div>`,
+          iconSize: [0, 0]
+        });
+
+        const marker = L.marker([city.lat, city.lon], {
+          icon: cityIcon,
+          zIndexOffset: isOrigin || isDest || isBlocked ? 500 : 100
+        });
+
+        marker.bindTooltip(`${city.name} (${city.province_label}) • ${city.lat.toFixed(4)}°N, ${city.lon.toFixed(4)}°E`, {
+          direction: "top",
+          offset: [0, -14]
+        });
+
+        marker.on("click", (leafletEv) => {
+          handleCityNodeClick(city.id, leafletEv.originalEvent);
+        });
+
+        marker.addTo(state.leafletLayers);
+      });
+    }
+
+    function fallbackToOfflineSvg(reasonText) {
+      if (state.autoFallbackTimer) {
+        clearTimeout(state.autoFallbackTimer);
+        state.autoFallbackTimer = null;
+      }
+      state.mapMode = "svg";
+      updateModeUi(reasonText || "Offline Geo-SVG", "offline");
+      renderGeoSvg();
+    }
+
+    function loadLeafletResources() {
+      return new Promise((resolve, reject) => {
+        if (state.leafletLoaded && typeof L !== "undefined") {
+          resolve();
+          return;
+        }
+
+        if (!navigator.onLine) {
+          reject(new Error("Browser is offline"));
+          return;
+        }
+
+        const timeoutId = setTimeout(() => {
+          reject(new Error("Timed out loading OpenStreetMap / Leaflet"));
+        }, 4000);
+
+        if (!document.getElementById("leaflet-css")) {
+          const link = document.createElement("link");
+          link.id = "leaflet-css";
+          link.rel = "stylesheet";
+          link.href = LEAFLET_CSS_URL;
+          document.head.appendChild(link);
+        }
+
+        const existingScript = document.getElementById("leaflet-js");
+        if (existingScript) {
+          existingScript.remove();
+        }
+
+        const script = document.createElement("script");
+        script.id = "leaflet-js";
+        script.src = LEAFLET_JS_URL;
+        script.async = true;
+        script.onload = () => {
+          clearTimeout(timeoutId);
+          state.leafletLoaded = typeof L !== "undefined";
+          if (state.leafletLoaded) {
+            resolve();
+          } else {
+            reject(new Error("Leaflet global unavailable"));
+          }
+        };
+        script.onerror = () => {
+          clearTimeout(timeoutId);
+          reject(new Error("Failed to load Leaflet CDN"));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function switchToOsmMode(isAutoAttempt = false) {
+      state.mapMode = "osm";
+      updateModeUi("Loading OSM...", "");
+
+      try {
+        await loadLeafletResources();
+        if (state.mapMode !== "osm") return;
+
+        ensureLeafletInitialized();
+        renderLeafletMap();
+        updateModeUi("OSM Live Map", "osm");
+
+        if (!state.tileLoadedOnce) {
+          state.autoFallbackTimer = setTimeout(() => {
+            if (!state.tileLoadedOnce && state.mapMode === "osm") {
+              fallbackToOfflineSvg("Offline Geo-SVG (Auto Fallback)");
+            }
+          }, 5000);
+        }
+      } catch (_err) {
+        fallbackToOfflineSvg(isAutoAttempt ? "Offline Geo-SVG (Auto Fallback)" : "Offline Geo-SVG (No Internet)");
+      }
     }
 
     function renderResults(resp) {
@@ -1133,7 +1814,7 @@
       el.results.querySelectorAll(".route-card").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.selectedRouteIndex = Number(btn.getAttribute("data-route-index"));
-          renderGraphSvg();
+          renderActiveMap();
           renderResults(state.lastResponse);
         });
       });
@@ -1160,7 +1841,7 @@
         const data = await res.json();
         state.lastResponse = data;
         state.selectedRouteIndex = 0;
-        renderGraphSvg();
+        renderActiveMap();
         renderResults(data);
       } catch (err) {
         el.results.innerHTML = `
@@ -1224,8 +1905,16 @@
         el.statsPill.textContent = `${state.cities.length} Cities • ${state.roads.length} Roads`;
         populateCityDropdowns(state.cities);
         updateOperationFields();
-        renderGraphSvg();
+
+        renderGeoSvg();
+        updateModeUi("Offline Geo-SVG", "offline");
         await runQuery();
+
+        if (navigator.onLine) {
+          switchToOsmMode(true);
+        } else {
+          updateModeUi("Offline Geo-SVG (Offline)", "offline");
+        }
       } catch (err) {
         el.statsPill.textContent = "Server Offline";
         el.results.innerHTML = `
@@ -1237,19 +1926,27 @@
       }
     }
 
+    el.modeOsmBtn.addEventListener("click", () => {
+      switchToOsmMode(false);
+    });
+
+    el.modeSvgBtn.addEventListener("click", () => {
+      fallbackToOfflineSvg("Offline Geo-SVG");
+    });
+
     el.operation.addEventListener("change", () => {
       updateOperationFields();
-      renderGraphSvg();
+      renderActiveMap();
     });
-    el.origin.addEventListener("change", renderGraphSvg);
-    el.destination.addEventListener("change", renderGraphSvg);
-    el.blocked.addEventListener("change", renderGraphSvg);
+    el.origin.addEventListener("change", renderActiveMap);
+    el.destination.addEventListener("change", renderActiveMap);
+    el.blocked.addEventListener("change", renderActiveMap);
 
     el.swapBtn.addEventListener("click", () => {
       const tmp = el.origin.value;
       el.origin.value = el.destination.value;
       el.destination.value = tmp;
-      renderGraphSvg();
+      renderActiveMap();
     });
 
     el.form.addEventListener("submit", (ev) => {
