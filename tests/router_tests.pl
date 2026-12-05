@@ -1,8 +1,10 @@
+% plunit suite verifying graph lookup, traversal, optimization parity, and error contracts.
 :- use_module(library(plunit)).
 :- use_module('../src/knowledge_base').
 :- use_module('../src/graph_engine').
 :- use_module('../src/route_optimizer').
 :- use_module('../src/dijkstra').
+:- use_module('../src/astar').
 
 :- begin_tests(khorasan_router).
 
@@ -39,11 +41,15 @@ test(find_route_same_city_single_result) :-
     Pairs == [[mashhad]-0].
 
 test(shortest_route_findall_mashhad_bojnurd) :-
-    findall(R, find_shortest_route(mashhad, bojnurd, R), [Result]),
+    find_shortest_route(mashhad, bojnurd, Result),
     Result == ok(route([mashhad, chenaran, quchan, shirvan, bojnurd], 263)).
 
 test(shortest_route_dijkstra_mashhad_bojnurd) :-
-    findall(R, dijkstra_shortest_route(mashhad, bojnurd, R), [Result]),
+    dijkstra_shortest_route(mashhad, bojnurd, Result),
+    Result == ok(route([mashhad, chenaran, quchan, shirvan, bojnurd], 263)).
+
+test(shortest_route_astar_mashhad_bojnurd) :-
+    astar_shortest_route(mashhad, bojnurd, Result),
     Result == ok(route([mashhad, chenaran, quchan, shirvan, bojnurd], 263)).
 
 test(shortest_route_algorithms_match_pairs) :-
@@ -57,10 +63,12 @@ test(shortest_route_algorithms_match_pairs) :-
                 esfarayen-mashhad-330
             ]
         ),
-        (   findall(RF, find_shortest_route(Start, End, RF), [ok(route(_, DistF))]),
-            findall(RD, dijkstra_shortest_route(Start, End, RD), [ok(route(_, DistD))]),
+        (   find_shortest_route(Start, End, ok(route(_, DistF))),
+            dijkstra_shortest_route(Start, End, ok(route(_, DistD))),
+            astar_shortest_route(Start, End, ok(route(_, DistA))),
             DistF == ExpectedDist,
-            DistD == ExpectedDist
+            DistD == ExpectedDist,
+            DistA == ExpectedDist
         )
     ).
 
@@ -69,99 +77,125 @@ test(shortest_route_algorithms_match_all_81_pairs) :-
         Start-End,
         (   city_exists(Start),
             city_exists(End),
-            once(find_shortest_route(Start, End, RF)),
-            once(dijkstra_shortest_route(Start, End, RD)),
+            find_shortest_route(Start, End, RF),
+            dijkstra_shortest_route(Start, End, RD),
+            astar_shortest_route(Start, End, RA),
             (   RF = ok(route(_, DF)),
-                RD = ok(route(_, DD))
-            ->  DF =\= DD
-            ;   RF \= RD
+                RD = ok(route(_, DD)),
+                RA = ok(route(_, DA))
+            ->  (DF =\= DD ; DF =\= DA)
+            ;   (RF \= RD ; RF \= RA)
             )
         ),
         Mismatches
     ),
     Mismatches == [].
 
+test(astar_heuristic_admissible_all_13_roads) :-
+    findall(A-B-RoadDist, road(A, B, RoadDist), Roads),
+    length(Roads, 13),
+    forall(
+        road(CityA, CityB, RoadDistance),
+        (   haversine_km(CityA, CityB, StraightLineKm),
+            StraightLineKm =< RoadDistance
+        )
+    ).
+
 test(avoid_blocked_city_quchan_shortest) :-
-    findall(R, find_shortest_route_avoiding(mashhad, bojnurd, quchan, R), [Result]),
+    find_shortest_route_avoiding(mashhad, bojnurd, quchan, Result),
     Result == ok(route([mashhad, neyshabur, sabzevar, esfarayen, bojnurd], 429)).
 
 test(avoid_blocked_city_quchan_all) :-
-    findall(R, find_routes_avoiding(mashhad, bojnurd, quchan, R), [Result]),
+    find_routes_avoiding(mashhad, bojnurd, quchan, Result),
     Result == ok(routes([
         route([mashhad, neyshabur, sabzevar, esfarayen, bojnurd], 429),
         route([mashhad, torbat_heydarieh, neyshabur, sabzevar, esfarayen, bojnurd], 621)
     ])).
 
 test(within_limit_too_low) :-
-    findall(R, find_routes_within_limit(mashhad, bojnurd, 50, R), [Result]),
+    find_routes_within_limit(mashhad, bojnurd, 50, Result),
     Result == error(no_route_found).
 
 test(within_limit_medium) :-
-    findall(R, find_routes_within_limit(mashhad, bojnurd, 300, R), [Result]),
+    find_routes_within_limit(mashhad, bojnurd, 300, Result),
     Result == ok(routes([
         route([mashhad, chenaran, quchan, shirvan, bojnurd], 263),
         route([mashhad, quchan, shirvan, bojnurd], 265)
     ])).
 
 test(within_limit_high) :-
-    findall(R, find_routes_within_limit(mashhad, bojnurd, 1000, R), [Result]),
+    find_routes_within_limit(mashhad, bojnurd, 1000, Result),
     Result = ok(routes(Routes)),
     length(Routes, 14).
 
 test(within_limit_negative) :-
-    findall(R, find_routes_within_limit(mashhad, bojnurd, -10, R), [Result]),
+    find_routes_within_limit(mashhad, bojnurd, -10, Result),
     Result == error(invalid_limit).
 
 test(within_limit_non_numeric) :-
-    findall(R, find_routes_within_limit(mashhad, bojnurd, invalid_value, R), [Result]),
+    find_routes_within_limit(mashhad, bojnurd, invalid_value, Result),
     Result == error(invalid_limit).
 
 test(rule8_same_city_findall) :-
-    findall(R, find_shortest_route(mashhad, mashhad, R), [Result]),
+    find_shortest_route(mashhad, mashhad, Result),
     Result == ok(same_city(mashhad)).
 
 test(rule8_same_city_dijkstra) :-
-    findall(R, dijkstra_shortest_route(mashhad, mashhad, R), [Result]),
+    dijkstra_shortest_route(mashhad, mashhad, Result),
+    Result == ok(same_city(mashhad)).
+
+test(rule8_same_city_astar) :-
+    astar_shortest_route(mashhad, mashhad, Result),
     Result == ok(same_city(mashhad)).
 
 test(rule8_same_city_avoiding) :-
-    findall(R, find_routes_avoiding(mashhad, mashhad, quchan, R), [Result]),
+    find_routes_avoiding(mashhad, mashhad, quchan, Result),
     Result == ok(same_city(mashhad)).
 
 test(rule8_same_city_within_limit) :-
-    findall(R, find_routes_within_limit(mashhad, mashhad, 100, R), [Result]),
+    find_routes_within_limit(mashhad, mashhad, 100, Result),
     Result == ok(same_city(mashhad)).
 
 test(rule8_city_not_found_findall) :-
-    findall(R, find_shortest_route(mashhad, tehran, R), [Result]),
+    find_shortest_route(mashhad, tehran, Result),
     Result == error(city_not_found(tehran)).
 
 test(rule8_city_not_found_dijkstra) :-
-    findall(R, dijkstra_shortest_route(tehran, bojnurd, R), [Result]),
+    dijkstra_shortest_route(tehran, bojnurd, Result),
     Result == error(city_not_found(tehran)).
 
+test(rule8_city_not_found_astar) :-
+    astar_shortest_route(tehran, bojnurd, Result1),
+    Result1 == error(city_not_found(tehran)),
+    astar_shortest_route(mashhad, shiraz, Result2),
+    Result2 == error(city_not_found(shiraz)).
+
 test(rule8_city_not_found_avoiding) :-
-    findall(R, find_shortest_route_avoiding(mashhad, bojnurd, tehran, R), [Result]),
+    find_shortest_route_avoiding(mashhad, bojnurd, tehran, Result),
     Result == error(city_not_found(tehran)).
 
 test(rule8_city_not_found_within_limit) :-
-    findall(R, find_routes_within_limit(tehran, mashhad, 500, R), [Result]),
+    find_routes_within_limit(tehran, mashhad, 500, Result),
     Result == error(city_not_found(tehran)).
 
 test(rule8_no_route_blocked_destination) :-
-    findall(R, find_shortest_route_avoiding(mashhad, bojnurd, bojnurd, R), [Result]),
+    find_shortest_route_avoiding(mashhad, bojnurd, bojnurd, Result),
     Result == error(no_route_found).
 
 test(rule8_no_route_blocked_origin) :-
-    findall(R, find_shortest_route_avoiding(mashhad, bojnurd, mashhad, R), [Result]),
+    find_shortest_route_avoiding(mashhad, bojnurd, mashhad, Result),
     Result == error(no_route_found).
 
 test(rule8_no_route_blocked_same_city) :-
-    findall(R, find_routes_avoiding(mashhad, mashhad, mashhad, R), [Result]),
+    find_routes_avoiding(mashhad, mashhad, mashhad, Result),
     Result == error(no_route_found).
 
 test(rule8_no_route_below_minimum_distance) :-
-    findall(R, find_routes_within_limit(mashhad, bojnurd, 50, R), [Result]),
+    find_routes_within_limit(mashhad, bojnurd, 50, Result),
+    Result == error(no_route_found).
+
+test(rule8_no_route_astar_empty_frontier) :-
+    astar:astar_search([], [], bojnurd, Result),
     Result == error(no_route_found).
 
 :- end_tests(khorasan_router).

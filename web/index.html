@@ -887,7 +887,7 @@
         <div class="card-header">
           <div class="card-header-left">
             <h2>Route Query Controls</h2>
-            <span class="card-subtitle">5 Prolog Engines</span>
+            <span class="card-subtitle">6 Prolog Engines</span>
           </div>
         </div>
         <div class="card-body">
@@ -896,6 +896,7 @@
               <label for="operation">Search Operation</label>
               <select id="operation" name="operation">
                 <option value="shortest_dijkstra">Shortest Route (Dijkstra)</option>
+                <option value="shortest_astar">Shortest Route (A* Heuristic)</option>
                 <option value="shortest_findall">Shortest Route (findall / Backtracking)</option>
                 <option value="all_routes">All Simple Routes</option>
                 <option value="avoid_city">Avoid Blocked City</option>
@@ -1753,6 +1754,7 @@
 
       const opLabels = {
         shortest_dijkstra: "Shortest Route (Dijkstra)",
+        shortest_astar: "Shortest Route (A* Heuristic)",
         shortest_findall: "Shortest Route (findall)",
         all_routes: "All Simple Routes",
         avoid_city: "Avoid Blocked City",

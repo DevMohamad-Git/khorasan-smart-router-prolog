@@ -1,10 +1,14 @@
+% Layer 4: Interactive text-based CLI menu and safe line-oriented I/O.
 :- module(cli, [start_cli/0]).
 
 :- use_module(knowledge_base).
 :- use_module(graph_engine).
+:- use_module(city_utils).
 :- use_module(route_optimizer).
 :- use_module(dijkstra).
+:- use_module(astar).
 
+% start_cli/0 prints the banner and enters the interactive menu loop.
 start_cli :-
     nl,
     write('===================================================='), nl,
@@ -14,7 +18,7 @@ start_cli :-
 
 menu_loop :-
     print_menu,
-    read_normalized_line('Select an option (0-6): ', InputStatus),
+    read_normalized_line('Select an option (0-7): ', InputStatus),
     handle_menu_input(InputStatus).
 
 print_menu :-
@@ -26,37 +30,45 @@ print_menu :-
     write('4. Find route avoiding a blocked city'), nl,
     write('5. Find routes within a maximum distance'), nl,
     write('6. List all available cities'), nl,
+    write('7. Find shortest route (A* / Haversine heuristic)'), nl,
     write('0. Exit'), nl.
 
 handle_menu_input(eof) :-
     nl,
     write('Input stream closed. Exiting.'), nl.
 handle_menu_input(empty) :-
-    write('Empty input. Please enter a number from 0 to 6.'), nl,
+    write('Empty input. Please enter a number from 0 to 7.'), nl,
     menu_loop.
-handle_menu_input(text("0")) :-
-    write('Goodbye!'), nl.
-handle_menu_input(text("1")) :-
-    run_all_routes(Next),
-    continue_or_stop(Next).
-handle_menu_input(text("2")) :-
-    run_shortest_findall(Next),
-    continue_or_stop(Next).
-handle_menu_input(text("3")) :-
-    run_shortest_dijkstra(Next),
-    continue_or_stop(Next).
-handle_menu_input(text("4")) :-
-    run_avoid_city(Next),
-    continue_or_stop(Next).
-handle_menu_input(text("5")) :-
-    run_within_limit(Next),
-    continue_or_stop(Next).
-handle_menu_input(text("6")) :-
-    list_available_cities,
-    menu_loop.
-handle_menu_input(text(Other)) :-
-    format('Invalid option "~s". Please choose a number from 0 to 6.~n', [Other]),
-    menu_loop.
+handle_menu_input(text(Choice)) :-
+    handle_menu_choice(Choice).
+
+handle_menu_choice(Choice) :-
+    (   Choice == "0"
+    ->  write('Goodbye!'), nl
+    ;   Choice == "1"
+    ->  run_all_routes(Next),
+        continue_or_stop(Next)
+    ;   Choice == "2"
+    ->  run_shortest_findall(Next),
+        continue_or_stop(Next)
+    ;   Choice == "3"
+    ->  run_shortest_dijkstra(Next),
+        continue_or_stop(Next)
+    ;   Choice == "4"
+    ->  run_avoid_city(Next),
+        continue_or_stop(Next)
+    ;   Choice == "5"
+    ->  run_within_limit(Next),
+        continue_or_stop(Next)
+    ;   Choice == "6"
+    ->  list_available_cities,
+        menu_loop
+    ;   Choice == "7"
+    ->  run_shortest_astar(Next),
+        continue_or_stop(Next)
+    ;   format('Invalid option "~s". Please choose a number from 0 to 7.~n', [Choice]),
+        menu_loop
+    ).
 
 continue_or_stop(eof).
 continue_or_stop(continue) :-
@@ -113,6 +125,20 @@ execute_shortest_dijkstra(ok(_), empty, continue).
 execute_shortest_dijkstra(ok(_), not_found, continue).
 execute_shortest_dijkstra(ok(StartCity), ok(EndCity), continue) :-
     dijkstra_shortest_route(StartCity, EndCity, Result),
+    display_result(StartCity, EndCity, Result).
+
+run_shortest_astar(Next) :-
+    prompt_two_cities(StartStatus, EndStatus),
+    execute_shortest_astar(StartStatus, EndStatus, Next).
+
+execute_shortest_astar(eof, _, eof).
+execute_shortest_astar(empty, _, continue).
+execute_shortest_astar(not_found, _, continue).
+execute_shortest_astar(ok(_), eof, eof).
+execute_shortest_astar(ok(_), empty, continue).
+execute_shortest_astar(ok(_), not_found, continue).
+execute_shortest_astar(ok(StartCity), ok(EndCity), continue) :-
+    astar_shortest_route(StartCity, EndCity, Result),
     display_result(StartCity, EndCity, Result).
 
 run_avoid_city(Next) :-
@@ -177,9 +203,6 @@ print_city_entries([Province-DisplayName | Rest]) :-
     format('  - ~w (~w)~n', [DisplayName, ProvinceLabel]),
     print_city_entries(Rest).
 
-province_label(razavi_khorasan, 'Razavi Khorasan').
-province_label(north_khorasan, 'North Khorasan').
-
 prompt_two_cities(StartStatus, EndStatus) :-
     prompt_city('Enter origin city: ', StartStatus),
     continue_second_city(StartStatus, EndStatus).
@@ -206,15 +229,6 @@ resolve_city_status(text(LowerString), Status) :-
         Status = not_found
     ).
 
-match_city_string(LowerString, CityAtom) :-
-    once((
-        city_exists(CityAtom),
-        (   atom_string(CityAtom, LowerString)
-        ;   city_name(CityAtom, DisplayName),
-            string_lower(DisplayName, LowerString)
-        )
-    )).
-
 prompt_distance_limit(Status) :-
     read_normalized_line('Enter maximum distance (km): ', InputStatus),
     resolve_limit_status(InputStatus, Status).
@@ -231,6 +245,7 @@ resolve_limit_status(text(LowerString), Status) :-
         Status = invalid
     ).
 
+% Use read_line_to_string/2 instead of read/1 to avoid trailing-dot requirements and syntax errors on bad input.
 read_normalized_line(PromptText, Status) :-
     write(PromptText),
     flush_output,
@@ -283,13 +298,14 @@ display_avoid_result(StartCity, EndCity, BlockedCity, ok(routes([route(BestPath,
     ;   write('Alternative route(s):'), nl,
         print_routes_list(RestRoutes, 2)
     ).
-display_avoid_result(StartCity, EndCity, BlockedCity, error(no_route_found)) :-
-    city_name(StartCity, StartName),
-    city_name(EndCity, EndName),
-    city_name(BlockedCity, BlockedName),
-    format('~nNo route found between ~w and ~w when avoiding ~w.~n', [StartName, EndName, BlockedName]).
-display_avoid_result(StartCity, EndCity, _, OtherResult) :-
-    display_result(StartCity, EndCity, OtherResult).
+display_avoid_result(StartCity, EndCity, BlockedCity, error(ErrorReason)) :-
+    (   ErrorReason == no_route_found
+    ->  city_name(StartCity, StartName),
+        city_name(EndCity, EndName),
+        city_name(BlockedCity, BlockedName),
+        format('~nNo route found between ~w and ~w when avoiding ~w.~n', [StartName, EndName, BlockedName])
+    ;   display_result(StartCity, EndCity, error(ErrorReason))
+    ).
 
 print_sorted_pairs([], _).
 print_sorted_pairs([Distance-Path | Rest], Index) :-
@@ -308,8 +324,3 @@ print_routes_list([route(Path, Distance) | Rest], Index) :-
 format_route_names(Path, RouteText) :-
     map_city_names(Path, Names),
     atomic_list_concat(Names, ' -> ', RouteText).
-
-map_city_names([], []).
-map_city_names([City | RestCities], [Name | RestNames]) :-
-    city_name(City, Name),
-    map_city_names(RestCities, RestNames).

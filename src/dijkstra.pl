@@ -1,31 +1,28 @@
+% Layer 3.5: Dijkstra / Uniform-Cost Search shortest-path solver over graph_engine.
 :- module(dijkstra, [dijkstra_shortest_route/3]).
 
 :- use_module(graph_engine).
 
+% dijkstra_shortest_route(+StartCity, +EndCity, -Result) computes the shortest route using Uniform-Cost Search.
 dijkstra_shortest_route(StartCity, EndCity, Result) :-
     check_cities([StartCity, EndCity], CityStatus),
     resolve_dijkstra(CityStatus, StartCity, EndCity, Result).
 
-check_cities([], ok).
-check_cities([City | RestCities], Status) :-
-    (   atom(City),
-        city_exists(City)
-    ->  check_cities(RestCities, Status)
-    ;   Status = error(city_not_found(City))
+resolve_dijkstra(error(Reason), _, _, error(Reason)).
+resolve_dijkstra(ok, StartCity, EndCity, Result) :-
+    (   StartCity == EndCity
+    ->  Result = ok(same_city(StartCity))
+    ;   % Wrap City and ReversedPath in state/2 because '-' is left-associative; Distance-state(...) ensures keysort/2 compares only Distance.
+        dijkstra_search([0-state(StartCity, [StartCity])], [], EndCity, Result)
     ).
 
-resolve_dijkstra(error(Reason), _, _, error(Reason)).
-resolve_dijkstra(ok, SameCity, SameCity, ok(same_city(SameCity))).
-resolve_dijkstra(ok, StartCity, EndCity, Result) :-
-    dif(StartCity, EndCity),
-    dijkstra_search([0-state(StartCity, [StartCity])], [], EndCity, Result).
-
 dijkstra_search([], _, _, error(no_route_found)).
-dijkstra_search([Distance-state(EndCity, ReversedPath) | _], _, EndCity, ok(route(Path, Distance))) :-
-    reverse(ReversedPath, Path).
 dijkstra_search([Distance-state(CurrentCity, ReversedPath) | RestQueue], VisitedCities, EndCity, Result) :-
-    dif(CurrentCity, EndCity),
-    (   memberchk(CurrentCity, VisitedCities)
+    (   CurrentCity == EndCity
+    ->  reverse(ReversedPath, Path),
+        Result = ok(route(Path, Distance))
+    ;   % Lazy deletion: skip already-settled cities instead of implementing decrease-key or mutable state.
+        memberchk(CurrentCity, VisitedCities)
     ->  dijkstra_search(RestQueue, VisitedCities, EndCity, Result)
     ;   expand_node(CurrentCity, Distance, ReversedPath, RestQueue, VisitedCities, NextQueue),
         dijkstra_search(NextQueue, [CurrentCity | VisitedCities], EndCity, Result)
